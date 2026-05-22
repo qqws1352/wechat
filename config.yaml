@@ -1,0 +1,79 @@
+# ============================================================
+# 微信风格模仿工具 - 配置文件
+# 所有路径均使用相对于项目根目录的相对路径
+# ============================================================
+
+# ---- 数据配置 ----
+data:
+  # 原始聊天记录目录
+  raw_dir: "data/raw"
+  # 处理后的数据存储目录
+  processed_dir: "data/processed"
+  # 支持的文件格式: txt, csv
+  input_format: "txt"
+  # 你自己的微信昵称（用于从聊天记录中提取你的消息）
+  my_name: "我"
+
+# ---- 模型配置 ----
+model:
+  # 模式选择: "simple" (检索+马尔可夫链) 或 "llm" (大模型微调)
+  mode: "simple"
+  # 模型保存目录
+  save_dir: "models"
+
+  # --- 简化方案配置 (mode: simple) ---
+  simple:
+    # 马尔可夫链阶数（上下文窗口大小）
+    markov_order: 3
+    # TF-IDF 检索时返回的候选数量
+    retrieval_top_k: 10
+    # 回复的最大长度（字符数）
+    max_response_len: 200
+
+  # --- LLM 方案配置 (mode: llm) ---
+  llm:
+    # 基座模型: "qwen2.5-0.5b" | "qwen2.5-1.5b" | "chatglm3-6b" 等
+    base_model: "qwen2.5-0.5b"
+    # 微调方法: "lora" | "qlora" | "full"
+    finetune_method: "lora"
+    # LoRA rank
+    lora_r: 8
+    lora_alpha: 16
+    # 训练轮数
+    num_epochs: 3
+    # 学习率
+    learning_rate: 2e-4
+    # 批次大小
+    batch_size: 4
+    # 最大序列长度
+    max_seq_length: 512
+    # 推理时使用的量化: null | "4bit" | "8bit"
+    quantization: "4bit"
+
+# ---- 推理配置 ----
+inference:
+  # 上下文窗口大小（保留最近 N 条消息）
+  context_window: 10
+  # 生成温度
+  temperature: 0.8
+  # top-p 采样
+  top_p: 0.9
+  # 重复惩罚
+  repetition_penalty: 1.1
+
+# ---- 隐私配置 ----
+privacy:
+  # 是否启用敏感信息过滤
+  enable_filter: true
+  # 需要过滤的正则模式（额外添加）
+  extra_patterns:
+    - !!str "1[3-9]\\d{9}"            # 手机号
+    - !!str "\\d{17}[\\dXx]"          # 身份证号
+    - !!str "\\d{16,19}"              # 银行卡号
+  # 替换字符
+  replacement: "***"
+
+# ---- API 服务配置 ----
+api:
+  host: "127.0.0.1"
+  port: 8765
